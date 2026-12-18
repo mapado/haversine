@@ -1,5 +1,6 @@
 from haversine import haversine_vector, Unit
 from numpy.testing import assert_allclose
+import numpy as np
 import pytest
 
 from tests.geo_ressources import EXPECTED_LONDON_PARIS, EXPECTED_LYON_NEW_YORK, EXPECTED_LYON_PARIS, EXPECTED_LONDON_NEW_YORK, LYON, PARIS, NEW_YORK, LONDON
@@ -81,3 +82,10 @@ def test_haversine_vector_comb():
 def test_units_enum():
     from haversine.haversine import _CONVERSIONS
     assert all(unit in _CONVERSIONS for unit in Unit)
+
+
+def test_haversine_vector_empty_coordinates():
+    empty = np.empty((0, 2))
+    assert haversine_vector(empty, empty).shape == (0,)
+    assert haversine_vector(empty, [PARIS, LYON], comb=True).shape == (2, 0)
+    assert haversine_vector([PARIS, LYON], empty, comb=True).shape == (0, 2)
