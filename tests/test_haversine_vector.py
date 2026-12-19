@@ -1,4 +1,5 @@
 from haversine import haversine_vector, Unit
+import numpy as np
 from numpy.testing import assert_allclose
 import pytest
 
@@ -81,3 +82,20 @@ def test_haversine_vector_comb():
 def test_units_enum():
     from haversine.haversine import _CONVERSIONS
     assert all(unit in _CONVERSIONS for unit in Unit)
+
+
+@pytest.mark.parametrize("dtype", [np.int8, np.uint8, np.int16])
+def test_integer_coordinate_normalization(dtype):
+    points = np.array([[70, 100], [110, 95]], dtype=dtype)
+    reference = [[0, 0], [10, 10]]
+    assert_allclose(
+        haversine_vector(points, reference, normalize=True),
+        haversine_vector(points.astype(float), reference, normalize=True),
+    )
+
+
+@pytest.mark.parametrize("dtype", [np.int8, np.int16, np.int32, np.int64])
+def test_minimum_integer_latitude_is_rejected(dtype):
+    points = np.array([[np.iinfo(dtype).min, 0]], dtype=dtype)
+    with pytest.raises(ValueError, match="Latitude"):
+        haversine_vector(points, [[0, 0]])
