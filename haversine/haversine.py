@@ -251,6 +251,12 @@ def haversine_vector(array1, array2, unit=Unit.KILOMETERS, comb=False, normalize
             raise IndexError(
                 "When not in combination mode, arrays must be of same size. If mode is required, use comb=True as argument.")
 
+    # Integer offsets and abs(min_signed_int) can overflow before conversion to radians.
+    if array1.dtype.kind in "iu":
+        array1 = array1.astype(float)
+    if array2.dtype.kind in "iu":
+        array2 = array2.astype(float)
+
     # unpack latitude/longitude
     lat1, lng1 = array1[:, 0], array1[:, 1]
     lat2, lng2 = array2[:, 0], array2[:, 1]
