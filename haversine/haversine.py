@@ -134,7 +134,7 @@ def _create_haversine_kernel(*, asin=None, arcsin=None, cos, radians, sin, sqrt,
 
 
 @_explode_args
-def _create_inverse_haversine_kernel(*, asin=None, arcsin=None, atan2=None, arctan2=None, cos, degrees, radians, sin, sqrt, **_):
+def _create_inverse_haversine_kernel(*, asin=None, arcsin=None, atan2=None, arctan2=None, cos, degrees, radians, sin, sqrt, minimum=min, maximum=max, **_):
     asin = asin or arcsin
     atan2 = atan2 or arctan2
 
@@ -149,7 +149,9 @@ def _create_inverse_haversine_kernel(*, asin=None, arcsin=None, atan2=None, arct
         cos_d, sin_d = cos(d), sin(d)
         cos_lat, sin_lat = cos(lat), sin(lat)
         sin_d_cos_lat = sin_d * cos_lat
-        return_lat = asin(cos_d * sin_lat + sin_d_cos_lat * cos(direction))
+        sin_return_lat = cos_d * sin_lat + sin_d_cos_lat * cos(direction)
+        # Roundoff at a pole can put the sine just outside the domain of asin.
+        return_lat = asin(maximum(minimum(sin_return_lat, 1.0), -1.0))
         return_lng = lng + atan2(sin(direction) * sin_d_cos_lat,
                                  cos_d - sin_lat * sin(return_lat))
         return degrees(return_lat), degrees(return_lng)
