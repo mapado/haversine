@@ -297,6 +297,8 @@ def inverse_haversine_vector(array, distance, direction, unit=Unit.KILOMETERS, n
         array = numpy.expand_dims(array, 0)
 
     # Asserts that arrays are correctly sized
+    if distance.ndim != 1 or direction.ndim != 1:
+        raise IndexError("Distance and direction must be one-dimensional.")
     if array.ndim != 2 or array.shape[1] != 2 or array.shape[0] != len(distance) or array.shape[0] != len(direction):
         raise IndexError("Arrays must be of same size.")
 

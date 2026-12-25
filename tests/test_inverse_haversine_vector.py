@@ -52,3 +52,11 @@ def test_inverse_normalization():
 
     assert isclose(lngArray[0], 179.0, rtol=1e-5,).all()
     assert isclose(lngArray[1], -0.840556, rtol=1e-5,).all()
+
+@pytest.mark.parametrize("distance, direction", [
+    ([[10], [20]], [0, pi]),
+    ([10, 20], [[0], [pi]]),
+])
+def test_reject_column_vectors(distance, direction):
+    with pytest.raises(IndexError):
+        inverse_haversine_vector([LYON, PARIS], distance, direction)
