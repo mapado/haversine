@@ -1,3 +1,5 @@
+import math
+
 from haversine import haversine_vector, Unit
 from numpy.testing import assert_allclose
 import pytest
@@ -63,6 +65,20 @@ def test_out_of_bounds(oob_from, oob_to):
         haversine_vector([oob_from], [oob_to])
     with pytest.raises(ValueError):
         haversine_vector([oob_from], [oob_to], normalize=False)
+
+
+@pytest.mark.parametrize(
+    "invalid,coordinate", [((100, 0), "Latitude"), ((0, -200), "Longitude")]
+)
+def test_nan_does_not_mask_out_of_range_coordinates(invalid, coordinate):
+    with pytest.raises(ValueError, match=coordinate):
+        haversine_vector([(float('nan'), float('nan')), invalid], [(0, 0)] * 2)
+
+
+def test_nan_stays_local_to_its_coordinate_pair():
+    missing, valid = haversine_vector([(float('nan'), 0), (0, 0)], [(0, 0)] * 2)
+    assert math.isnan(missing)
+    assert valid == 0
 
 
 def test_haversine_vector_comb():
