@@ -99,9 +99,10 @@ def _ensure_lat_lon_vector(lat: "numpy.ndarray", lon: "numpy.ndarray"):
     """
     Ensure that the given latitude and longitude have proper values. An exception is raised if they are not.
     """
-    if numpy.abs(lat).max() > 90:
+    # A missing coordinate must not hide an out-of-range value in another row.
+    if numpy.fmax.reduce(numpy.abs(lat), axis=None) > 90:
         raise ValueError("Latitude(s) out of range [-90, 90]")
-    if numpy.abs(lon).max() > 180:
+    if numpy.fmax.reduce(numpy.abs(lon), axis=None) > 180:
         raise ValueError("Longitude(s) out of range [-180, 180]")
 
 
