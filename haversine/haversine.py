@@ -221,6 +221,13 @@ def haversine(point1, point2, unit=Unit.KILOMETERS, normalize=False, check=True)
     return get_avg_earth_radius(unit) * _haversine_kernel(lat1, lng1, lat2, lng2)
 
 
+def _promote_float16(array):
+    # The Earth radius in meters overflows float16 in NumPy 2 scalar operations.
+    if array.dtype.type is numpy.float16:
+        return array.astype(float)
+    return array
+
+
 def haversine_vector(array1, array2, unit=Unit.KILOMETERS, comb=False, normalize=False, check=True):
     '''
     The exact same function as "haversine", except that this
@@ -238,6 +245,8 @@ def haversine_vector(array1, array2, unit=Unit.KILOMETERS, comb=False, normalize
         array1 = numpy.array(array1)
     if not isinstance(array2, numpy.ndarray):
         array2 = numpy.array(array2)
+    array1 = _promote_float16(array1)
+    array2 = _promote_float16(array2)
 
     # ensure will be able to iterate over rows by adding dimension if needed
     if array1.ndim == 1:
@@ -291,6 +300,7 @@ def inverse_haversine_vector(array, distance, direction, unit=Unit.KILOMETERS, n
 
     # ensure arrays are numpy ndarrays
     array, distance, direction = map(numpy.asarray, (array, distance, direction))
+    array, distance, direction = map(_promote_float16, (array, distance, direction))
 
     # ensure will be able to iterate over rows by adding dimension if needed
     if array.ndim == 1:

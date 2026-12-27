@@ -1,4 +1,5 @@
-from haversine import haversine_vector, Unit
+from haversine import haversine, haversine_vector, Unit
+import numpy as np
 from numpy.testing import assert_allclose
 import pytest
 
@@ -18,6 +19,15 @@ def test_pair(unit):
             LYON, PARIS, unit=unit.value) == pytest.approx(expected_lyon_paris)
 
     return test_lyon_paris(unit)
+
+
+@pytest.mark.parametrize("comb", [False, True])
+def test_float16_distances_in_meters(comb):
+    points = np.array([[0, 0], [0, 90]], dtype=np.float16)
+    quarter = haversine((0, 0), (0, 90), unit=Unit.METERS)
+    expected = [[quarter, 0], [0, quarter]] if comb else [quarter, quarter]
+    result = haversine_vector(points, points[::-1], unit=Unit.METERS, comb=comb)
+    assert_allclose(result, expected)
 
 
 @pytest.mark.parametrize(

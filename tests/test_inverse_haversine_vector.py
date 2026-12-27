@@ -1,5 +1,5 @@
-from haversine import inverse_haversine_vector, Unit, Direction
-from numpy import isclose
+from haversine import inverse_haversine, inverse_haversine_vector, Unit, Direction
+from numpy import array, float16, isclose
 from math import pi
 import pytest
 
@@ -21,6 +21,15 @@ from tests.geo_ressources import LYON, PARIS, NEW_YORK, LONDON
 def test_inverse_kilometers(point, dir, dist, result):
     assert isclose(inverse_haversine_vector([point], [dist], [dir]),
                    ([result[0]], [result[1]]), rtol=1e-5).all()
+
+def test_inverse_float16_distance_in_meters():
+    point = (0, 0)
+    expected = inverse_haversine(point, 5000, Direction.NORTH, unit=Unit.METERS)
+    lat, lng = inverse_haversine_vector(
+        array([point], dtype=float16), array([5000], dtype=float16),
+        array([Direction.NORTH], dtype=float16), unit=Unit.METERS)
+    assert (lat[0], lng[0]) == pytest.approx(expected)
+
 
 def test_inverse_normalization():
     twoDegreesAtEquator = 222390.1
