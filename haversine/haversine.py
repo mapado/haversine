@@ -245,6 +245,9 @@ def haversine_vector(array1, array2, unit=Unit.KILOMETERS, comb=False, normalize
     if array2.ndim == 1:
         array2 = numpy.expand_dims(array2, 0)
 
+    if array1.ndim != 2 or array2.ndim != 2:
+        raise ValueError("Expected points or two-dimensional arrays of points")
+
     # Asserts that both arrays have same dimensions if not in combination mode
     if not comb:
         if array1.shape != array2.shape:
